@@ -11,6 +11,7 @@ the root directory of this source tree.
 package terraform
 
 import (
+	"encoding/json"
 	"fmt"
 	"os"
 	"path/filepath"
@@ -717,6 +718,36 @@ func TestLoadOutputsValues(t *testing.T) {
 				}
 			}
 		})
+	}
+}
+
+func TestLoadOutputsValuesMissingEntry(t *testing.T) {
+	assert := assert.New(t)
+
+	config := print.NewConfig()
+	config.OutputValues.Enabled = true
+	config.OutputValues.From = filepath.Join("testdata", "full-example", "output-values.json")
+
+	module, _ := loadModule(filepath.Join("testdata", "full-example"))
+	outputs, err := loadOutputs(module, config)
+	assert.Nil(err)
+
+	// output "D" is declared in the module but has no entry in the values file
+	// (`terraform output -json` omits outputs whose value is null), so it must
+	// render as no value, the same as an entry whose value is JSON null.
+	var missing *Output
+	for _, o := range outputs {
+		if o.Name == "D" {
+			missing = o
+		}
+	}
+	if assert.NotNil(missing) {
+		assert.Equal("", missing.GetValue())
+		assert.False(missing.HasDefault())
+
+		marshaled, err := json.Marshal(missing)
+		assert.Nil(err)
+		assert.Contains(string(marshaled), `"value":null`)
 	}
 }
 

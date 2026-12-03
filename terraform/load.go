@@ -321,7 +321,7 @@ func loadOutputs(tfmodule *tfconfig.Module, config *print.Config) ([]*Output, er
 				output.Sensitive = value.Sensitive
 				output.Value = types.ValueOf(value.Value)
 			} else {
-				output.Value = types.ValueOf("null")
+				output.Value = types.ValueOf(nil)
 			}
 
 			if output.Sensitive {
