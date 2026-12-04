@@ -1,0 +1,7 @@
+{
+    "present": {
+        "sensitive": false,
+        "type": "string",
+        "value": "foo"
+    }
+}

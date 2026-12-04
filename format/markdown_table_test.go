@@ -128,6 +128,14 @@ func TestMarkdownTable(t *testing.T) {
 				}),
 			),
 		},
+		"OutputValuesMissing": {
+			config: testutil.With(func(c *print.Config) {
+				c.ModuleRoot = "output-values-missing"
+				c.Sections.Outputs = true
+				c.OutputValues.Enabled = true
+				c.OutputValues.From = "output_values.json"
+			}),
+		},
 		"OutputValuesNoSensitivity": {
 			config: testutil.WithHTML(
 				testutil.With(func(c *print.Config) {

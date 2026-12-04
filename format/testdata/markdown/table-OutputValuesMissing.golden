@@ -1,0 +1,6 @@
+## Outputs
+
+| Name | Description | Value |
+| ---- | ----------- | ----- |
+| present | An output that has an entry in the output values file. | `"foo"` |
+| missing | An output with no entry in the output values file (terraform output -json omits null outputs). | n/a |
