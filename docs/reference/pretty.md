@@ -52,7 +52,7 @@ terraform-docs pretty [PATH] [flags]
 Given the [`examples`][examples] module:
 
 ```shell
-terraform-docs pretty --footer-from footer.md --no-color ./examples/
+terraform-docs pretty --footer-from footer.md --color=false ./examples/
 ```
 
 generates the following output:

@@ -166,7 +166,7 @@ func generateMarkdown(cmd *cobra.Command, weight int, w io.Writer) error {
 func example(ref *reference) error {
 	flag := " --footer-from footer.md"
 	if ref.Name == "pretty" {
-		flag += " --no-color"
+		flag += " --color=false"
 	}
 
 	ref.Usage = fmt.Sprintf("%s%s ./examples/", ref.Command, flag)
