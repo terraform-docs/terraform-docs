@@ -81,6 +81,24 @@ func TestModulecallSort(t *testing.T) {
 	}
 }
 
+func TestModulecallSortByPositionAcrossFiles(t *testing.T) {
+	assert := assert.New(t)
+	modules := []*ModuleCall{
+		{Name: "b2", Position: Position{Filename: "foo/b.tf", Line: 2}},
+		{Name: "a50", Position: Position{Filename: "foo/a.tf", Line: 50}},
+		{Name: "b1", Position: Position{Filename: "foo/b.tf", Line: 1}},
+		{Name: "a40", Position: Position{Filename: "foo/a.tf", Line: 40}},
+	}
+
+	sortModulecallsByPosition(modules)
+
+	actual := make([]string, len(modules))
+	for k, m := range modules {
+		actual[k] = m.Name
+	}
+	assert.Equal([]string{"a40", "a50", "b1", "b2"}, actual)
+}
+
 func sampleModulecalls() []*ModuleCall {
 	return []*ModuleCall{
 		{
