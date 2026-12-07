@@ -84,10 +84,10 @@ func TestModulecallSort(t *testing.T) {
 func TestModulecallSortByPositionAcrossFiles(t *testing.T) {
 	assert := assert.New(t)
 	modules := []*ModuleCall{
-		{Name: "a40", Position: Position{Filename: "foo/a.tf", Line: 40}},
+		{Name: "b2", Position: Position{Filename: "foo/b.tf", Line: 2}},
 		{Name: "a50", Position: Position{Filename: "foo/a.tf", Line: 50}},
 		{Name: "b1", Position: Position{Filename: "foo/b.tf", Line: 1}},
-		{Name: "b2", Position: Position{Filename: "foo/b.tf", Line: 2}},
+		{Name: "a40", Position: Position{Filename: "foo/a.tf", Line: 40}},
 	}
 
 	sortModulecallsByPosition(modules)
