@@ -117,8 +117,11 @@ func (fw *fileWriter) apply(p []byte) (bytes.Buffer, error) {
 
 	var buf bytes.Buffer
 
-	tmpl := template.Must(template.New("content").Parse(fw.template))
-	err := tmpl.ExecuteTemplate(&buf, "content", content{string(p)})
+	tmpl, err := template.New("content").Parse(fw.template)
+	if err != nil {
+		return buf, err
+	}
+	err = tmpl.ExecuteTemplate(&buf, "content", content{string(p)})
 
 	return buf, err
 }
