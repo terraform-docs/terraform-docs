@@ -254,6 +254,19 @@ func TestFileWriter(t *testing.T) {
 			wantErr:  true,
 			errMsg:   "testdata/writer/mode-replace.md is out of date",
 		},
+		"InvalidTemplate": {
+			file:     "mode-replace.md",
+			mode:     "replace",
+			check:    false,
+			template: "{{ .Content",
+			begin:    print.OutputBeginComment,
+			end:      print.OutputEndComment,
+			writer:   nil,
+
+			expected: "",
+			wantErr:  true,
+			errMsg:   "template: content:1: unclosed action",
+		},
 	}
 	for name, tt := range tests {
 		t.Run(name, func(t *testing.T) {
