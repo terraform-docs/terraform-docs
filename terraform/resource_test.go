@@ -199,6 +199,10 @@ func TestResourceVersion(t *testing.T) {
 			constraint: []string{""},
 			expected:   "latest",
 		},
+		"non-empty followed by empty version": {
+			constraint: []string{"= 1.2.3", ""},
+			expected:   "latest",
+		},
 	}
 	for name, tt := range tests {
 		t.Run(name, func(t *testing.T) {
