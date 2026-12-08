@@ -75,6 +75,7 @@ func DefaultConfig() *Config {
 type recursive struct {
 	Enabled     bool     `mapstructure:"enabled"`
 	Path        string   `mapstructure:"path"`
+	Paths       []string `mapstructure:"paths"`
 	IncludeMain bool     `mapstructure:"include-main"`
 	Exclude     []string `mapstructure:"exclude"`
 }
@@ -83,14 +84,33 @@ func defaultRecursive() recursive {
 	return recursive{
 		Enabled:     false,
 		Path:        "modules",
+		Paths:       []string{},
 		IncludeMain: true,
 		Exclude:     []string{},
 	}
 }
 
+// SearchPaths returns the paths to scan recursively. The plural `Paths`
+// takes precedence over the legacy singular `Path` when set, so existing
+// configurations keep working unchanged.
+func (r *recursive) SearchPaths() []string {
+	if len(r.Paths) > 0 {
+		return r.Paths
+	}
+	return []string{r.Path}
+}
+
 func (r *recursive) validate() error {
-	if r.Enabled && r.Path == "" {
-		return fmt.Errorf("value of '--recursive-path' can't be empty")
+	if r.Enabled {
+		paths := r.SearchPaths()
+		if len(paths) == 0 {
+			return fmt.Errorf("value of '--recursive-path' can't be empty")
+		}
+		for _, path := range paths {
+			if path == "" {
+				return fmt.Errorf("value of '--recursive-path' can't be empty")
+			}
+		}
 	}
 	return nil
 }
@@ -423,6 +443,12 @@ func (s *settings) validate() error {
 }
 
 // Parse process config and set sections visibility.
+// RecursiveSearchPaths returns the paths that should be scanned when
+// recursive documentation generation is enabled.
+func (c *Config) RecursiveSearchPaths() []string {
+	return c.Recursive.SearchPaths()
+}
+
 func (c *Config) Parse() {
 	// sections
 	c.Sections.DataSources = c.Sections.visibility("data-sources")

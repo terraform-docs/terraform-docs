@@ -106,7 +106,7 @@ func (r *Runtime) RunEFunc(cmd *cobra.Command, args []string) error { //nolint:g
 	// Generating content recursively is only allowed when `config.Output.File`
 	// is set. Otherwise it would be impossible to distinguish where output of
 	// one module ends and the other begin, if content is outpput to stdout.
-	if r.config.Recursive.Enabled && r.config.Recursive.Path != "" {
+	if r.config.Recursive.Enabled && len(r.config.RecursiveSearchPaths()) > 0 {
 		items, err := r.findSubmodules()
 		if err != nil {
 			return err
@@ -260,45 +260,60 @@ func (r *Runtime) mergeConfig(v *viper.Viper) (*print.Config, error) {
 	return merged, nil
 }
 
-// findSubmodules generates list of submodules in `rootDir/RecursivePath` if
-// `--recursive` flag is set. This keeps track of `.terraform-docs.yml` in any
-// of the submodules (if exists) to override the root configuration.
+// findSubmodules generates list of submodules in each of the configured
+// recursive search paths if `--recursive` flag is set. This keeps track of
+// `.terraform-docs.yml` in any of the submodules (if exists) to override the
+// root configuration.
 func (r *Runtime) findSubmodules() ([]module, error) {
-	dir := filepath.Join(r.rootDir, r.config.Recursive.Path)
-
-	if _, err := os.Stat(dir); os.IsNotExist(err) {
-		return nil, err
-	}
-
+	paths := r.config.RecursiveSearchPaths()
 	modules := []module{}
+	seen := map[string]bool{}
 
-	err := filepath.WalkDir(dir, func(path string, file os.DirEntry, err error) error {
-		if err != nil {
-			return err
+	for _, searchPath := range paths {
+		dir := filepath.Join(r.rootDir, searchPath)
+
+		if _, err := os.Stat(dir); err != nil {
+			// A single missing path is an error to preserve the legacy behavior.
+			// With multiple paths, skip missing ones and process the rest.
+			if os.IsNotExist(err) && len(paths) > 1 {
+				continue
+			}
+			return nil, err
 		}
 
-		if !file.IsDir() || path == dir {
+		err := filepath.WalkDir(dir, func(path string, file os.DirEntry, err error) error {
+			if err != nil {
+				return err
+			}
+
+			if !file.IsDir() || path == dir {
+				return nil
+			}
+
+			if strings.HasPrefix(file.Name(), ".") || slices.Contains(r.config.Recursive.Exclude, file.Name()) {
+				return filepath.SkipDir
+			}
+
+			if seen[path] {
+				return nil
+			}
+
+			module, err := r.loadSubModule(path)
+			if err != nil {
+				return err
+			}
+
+			if module != nil {
+				seen[path] = true
+				modules = append(modules, *module)
+			}
+
 			return nil
-		}
+		})
 
-		if strings.HasPrefix(file.Name(), ".") || slices.Contains(r.config.Recursive.Exclude, file.Name()) {
-			return filepath.SkipDir
-		}
-
-		module, err := r.loadSubModule(path)
 		if err != nil {
-			return err
+			return nil, err
 		}
-
-		if module != nil {
-			modules = append(modules, *module)
-		}
-
-		return nil
-	})
-
-	if err != nil {
-		return nil, err
 	}
 
 	return modules, nil
