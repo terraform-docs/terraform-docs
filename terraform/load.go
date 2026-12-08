@@ -533,6 +533,10 @@ func resourceVersion(constraints []string) string {
 	versionParts := strings.Split(constraints[len(constraints)-1], " ")
 	switch len(versionParts) {
 	case 1:
+		// An empty string reaches here from a `version = ""` entry in required_providers.
+		if versionParts[0] == "" {
+			return "latest"
+		}
 		if _, err := strconv.Atoi(versionParts[0][0:1]); err != nil {
 			if versionParts[0][0:1] == "=" {
 				return versionParts[0][1:]

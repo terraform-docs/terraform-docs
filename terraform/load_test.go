@@ -848,6 +848,13 @@ func TestLoadResources(t *testing.T) {
 				resources: []string{},
 			},
 		},
+		{
+			name: "load module resources with empty provider version constraint",
+			path: "empty-provider-version",
+			expected: expected{
+				resources: []string{"aws_instance.example"},
+			},
+		},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
