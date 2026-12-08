@@ -569,6 +569,24 @@ func TestConfigValidate(t *testing.T) {
 			wantErr: true,
 			errMsg:  "value of '--recursive-path' can't be empty",
 		},
+		"RecursivePathsWithEmptyPath": {
+			config: func(c *Config) {
+				c.Recursive.Enabled = true
+				c.Recursive.Path = ""
+				c.Recursive.Paths = []string{"modules", ""}
+			},
+			wantErr: true,
+			errMsg:  "value of '--recursive-path' can't be empty",
+		},
+		"RecursivePathsValid": {
+			config: func(c *Config) {
+				c.Recursive.Enabled = true
+				c.Recursive.Path = ""
+				c.Recursive.Paths = []string{"modules", "examples"}
+			},
+			wantErr: false,
+			errMsg:  "",
+		},
 		"HeaderFromEmpty": {
 			config: func(c *Config) {
 				c.HeaderFrom = ""
