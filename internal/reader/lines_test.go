@@ -21,6 +21,8 @@ const textEmpty = ``
 
 const textOneLine = `Lorem ipsum dolor sit amet`
 
+const textOneLineComment = `# just a comment`
+
 const textWithLeadingComment = `
 /**
  * Morbi vitae nulla in dui lobortis
@@ -100,6 +102,20 @@ func TestReadLinesFromFile(t *testing.T) {
 			fileName:   "testdata/no-traling-line.txt",
 			lineNumber: -1,
 			expected:   "Morbi vitae nulla in dui lobortis consectetur. Integer nec tempus felis. Ut quis suscipit risus. Donec lobortis consequat nunc, in efficitur mi maximus ac. Sed id felis posuere, aliquam purus eget, faucibus augue.",
+			wantError:  false,
+		},
+		{
+			name:       "extract lines from one line comment file",
+			fileName:   "testdata/one-line-comment.txt",
+			lineNumber: -1,
+			expected:   "just a comment",
+			wantError:  false,
+		},
+		{
+			name:       "extract lines from one line file without a match",
+			fileName:   "testdata/one-line-no-match.txt",
+			lineNumber: -1,
+			expected:   "",
 			wantError:  false,
 		},
 		{
@@ -184,6 +200,22 @@ func TestReadLinesFromText(t *testing.T) {
 			expected:    "",
 			wantError:   true,
 			errorText:   "only 1 line",
+		},
+		{
+			name:        "extract lines from one line comment text",
+			textContent: textOneLineComment,
+			lineNumber:  -1,
+			expected:    "just a comment",
+			wantError:   false,
+			errorText:   "",
+		},
+		{
+			name:        "extract lines from one line text without a match",
+			textContent: textOneLine,
+			lineNumber:  -1,
+			expected:    "",
+			wantError:   false,
+			errorText:   "",
 		},
 		{
 			name:        "extract lines from text",
