@@ -382,16 +382,13 @@ func (m Map) MarshalXML(e *xml.Encoder, start xml.StartElement) error {
 	}
 	sort.Sort(sortmapkeys(keys))
 	for _, k := range keys {
-		// We don't really care about all the other kinds.
-		//
-		//nolint:exhaustive
-		switch reflect.TypeOf(m[k]).Kind() {
-		case reflect.Map:
+		switch v := m[k].(type) {
+		case map[string]interface{}:
 			is := xml.StartElement{Name: xml.Name{Local: k}}
-			Map(m[k].(map[string]interface{})).MarshalXML(e, is) //nolint:errcheck,gosec
-		case reflect.Slice:
+			Map(v).MarshalXML(e, is) //nolint:errcheck,gosec
+		case []interface{}:
 			is := xml.StartElement{Name: xml.Name{Local: k}}
-			List(m[k].([]interface{})).MarshalXML(e, is) //nolint:errcheck,gosec
+			List(v).MarshalXML(e, is) //nolint:errcheck,gosec
 		default:
 			e.Encode(xmlmapentry{XMLName: xml.Name{Local: k}, Value: m[k]}) //nolint:errcheck,gosec
 		}
