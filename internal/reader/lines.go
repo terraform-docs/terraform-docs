@@ -66,7 +66,7 @@ func (l *Lines) extract(r io.Reader) ([]string, error) { //nolint:gocyclo
 				return nil, errors.New("no lines in file")
 			case 1:
 				if l.LineNum == -1 {
-					break
+					return lines, nil
 				}
 				return nil, errors.New("only 1 line")
 			default:
