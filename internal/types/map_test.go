@@ -204,6 +204,15 @@ func TestMapMarshalXML(t *testing.T) {
 			expected: "<test><a></a><b>2</b></test>",
 		},
 		{
+			name: "map marshal XML with nil member in nested map",
+			value: Map{
+				"a": map[string]interface{}{
+					"b": nil,
+				},
+			},
+			expected: "<test><a><b></b></a></test>",
+		},
+		{
 			name:     "map marshal XML",
 			value:    Map{},
 			expected: "<test></test>",
