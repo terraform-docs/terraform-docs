@@ -21,6 +21,8 @@ const textEmpty = ``
 
 const textOneLine = `Lorem ipsum dolor sit amet`
 
+const textOneLineComment = `# just a comment`
+
 const textWithLeadingComment = `
 /**
  * Morbi vitae nulla in dui lobortis
@@ -184,6 +186,14 @@ func TestReadLinesFromText(t *testing.T) {
 			expected:    "",
 			wantError:   true,
 			errorText:   "only 1 line",
+		},
+		{
+			name:        "extract lines from one line comment text",
+			textContent: textOneLineComment,
+			lineNumber:  -1,
+			expected:    "just a comment",
+			wantError:   false,
+			errorText:   "",
 		},
 		{
 			name:        "extract lines from text",
