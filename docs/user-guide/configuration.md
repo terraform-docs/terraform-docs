@@ -69,7 +69,7 @@ Below is a complete list of options that can be used with `terraform-docs`, with
 default values.
 
 ```yaml
-formatter: "" # this is required
+formatter: "" # Required. Choose an output format such as "markdown table".
 
 version: ""
 
@@ -88,7 +88,7 @@ sections:
   hide-all: false # deprecated in v0.13.0, removed in v0.15.0
   show-all: true  # deprecated in v0.13.0, removed in v0.15.0
 
-content: ""
+content: "" # Optional template for arranging Markdown or AsciiDoc sections.
 
 output:
   file: ""
@@ -122,9 +122,8 @@ settings:
   type: true
 ```
 
-{{< alert type="info" >}}
-`formatter` is the only required option.
-{{< /alert >}}
+See [formatter](https://terraform-docs.io/user-guide/configuration/formatter/) for the list of supported output formats and
+[content](https://terraform-docs.io/user-guide/configuration/content/) for template variables and examples.
 
 ## Usage
 
