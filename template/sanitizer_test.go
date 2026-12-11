@@ -488,6 +488,27 @@ func TestEscapeCharacters(t *testing.T) {
 			expected:    "lorem \\_\\_\\_ ipsum ___dolor\\_\\_\\_consectetur___ incid\\_\\_\\_idunt `adipi ___ scing ___elit___sit___`",
 		},
 		{
+			name:        "do not escape underscores of multiple emphasis spans",
+			input:       "see _foo_ and _bar_ end",
+			escapePipe:  false,
+			escapeChars: true,
+			expected:    "see _foo_ and _bar_ end",
+		},
+		{
+			name:        "do not escape underscores of multiple emphasis spans",
+			input:       "one _alpha_ two __beta__ three _gamma_ four snake_case",
+			escapePipe:  false,
+			escapeChars: true,
+			expected:    "one _alpha_ two __beta__ three _gamma_ four snake\\_case",
+		},
+		{
+			name:        "do not escape underscores of multiple emphasis spans",
+			input:       " _aa_ _bb_ and foo_bar",
+			escapePipe:  false,
+			escapeChars: true,
+			expected:    " _aa_ _bb_ and foo\\_bar",
+		},
+		{
 			name:        "do not escape underscore",
 			input:       "lorem _ ipsum _dolor_consectetur_ incid_idunt `adipi _ scing _elit_sit_`",
 			escapePipe:  false,

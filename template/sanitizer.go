@@ -244,29 +244,38 @@ func EscapeCharacters(s string, escape bool, escapePipe bool) string {
 				return executePerLine(segment, func(line string) string {
 					escape := func(char string) {
 						c := strings.ReplaceAll(char, "*", "\\*")
-						cases := []struct {
-							pattern string
-							index   []int
-						}{
-							{
-								pattern: `^(\s*)(` + c + `+)(\s+)(.*)`,
-								index:   []int{2},
-							},
-							{
-								pattern: `(\s+)(` + c + `+)([^\t\n\f\r ` + c + `])(.*)([^\t\n\f\r ` + c + `])(` + c + `+)(\s+)`,
-								index:   []int{6, 2},
-							},
+						type span struct{ start, end int }
+						var spans []span
+
+						// Underscores at the beginning of the line that are followed
+						// by whitespace.
+						r := regexp.MustCompile(`^(\s*)(` + c + `+)(\s+)`)
+						if i := r.FindStringSubmatchIndex(line); i != nil {
+							spans = append(spans, span{i[4], i[5]})
 						}
-						for i := range cases {
-							c := cases[i]
-							r := regexp.MustCompile(c.pattern)
-							m := r.FindAllStringSubmatch(line, -1)
-							i := r.FindAllStringSubmatchIndex(line, -1)
-							for j := range m {
-								for _, k := range c.index {
-									line = line[:i[j][k*2]] + strings.ReplaceAll(m[j][k], char, "‡‡‡DONTESCAPE‡‡‡") + line[i[j][(k*2)+1]:]
-								}
+
+						// Delimiters of emphasis spans surrounded by whitespace, such
+						// as " _foo_ ". The content is matched lazily so that a line
+						// with several spans yields one match per span, and the search
+						// resumes at the whitespace after the closing delimiter, which
+						// may also be the whitespace before the next span.
+						r = regexp.MustCompile(`(\s+)(` + c + `+)([^\t\n\f\r ` + c + `].*?[^\t\n\f\r ` + c + `])(` + c + `+)(\s+)`)
+						for pos := 0; pos < len(line); {
+							i := r.FindStringSubmatchIndex(line[pos:])
+							if i == nil {
+								break
 							}
+							spans = append(spans, span{pos + i[4], pos + i[5]}, span{pos + i[8], pos + i[9]})
+							pos += i[10]
+						}
+
+						// Replace from the end of the line backwards: each
+						// replacement swaps the matched underscores for a longer
+						// placeholder, which would shift the positions of anything
+						// that comes after it.
+						for j := len(spans) - 1; j >= 0; j-- {
+							s := spans[j]
+							line = line[:s.start] + strings.ReplaceAll(line[s.start:s.end], char, "‡‡‡DONTESCAPE‡‡‡") + line[s.end:]
 						}
 						line = strings.ReplaceAll(line, char, "\\"+char)
 						line = strings.ReplaceAll(line, "‡‡‡DONTESCAPE‡‡‡", char)
