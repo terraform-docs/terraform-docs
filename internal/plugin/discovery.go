@@ -62,6 +62,10 @@ func findPlugins(dir string) (*List, error) {
 	}
 
 	for _, f := range files {
+		if f.IsDir() || !strings.HasPrefix(f.Name(), namePrefix) {
+			continue
+		}
+
 		name := strings.ReplaceAll(f.Name(), namePrefix, "")
 		path, err := getPluginPath(dir, name)
 		if err != nil {
