@@ -103,12 +103,16 @@ func (t *Template) RenderContent(name string, data interface{}) (string, error) 
 
 	tmpl := gotemplate.New(item.Name)
 	tmpl.Funcs(t.funcMap)
-	gotemplate.Must(tmpl.Parse(normalize(item.Text, item.TrimSpace)))
+	if _, err := tmpl.Parse(normalize(item.Text, item.TrimSpace)); err != nil {
+		return "", err
+	}
 
 	for _, ii := range t.items {
 		tt := tmpl.New(ii.Name)
 		tt.Funcs(t.funcMap)
-		gotemplate.Must(tt.Parse(normalize(ii.Text, ii.TrimSpace)))
+		if _, err := tt.Parse(normalize(ii.Text, ii.TrimSpace)); err != nil {
+			return "", err
+		}
 	}
 
 	if err := tmpl.ExecuteTemplate(&buffer, item.Name, data); err != nil {

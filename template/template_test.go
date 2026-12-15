@@ -82,6 +82,26 @@ func TestTemplateRender(t *testing.T) {
 	}
 }
 
+func TestTemplateRenderParseError(t *testing.T) {
+	tests := map[string][]*Item{
+		"malformed base template": {
+			{Name: "content", Text: "{{ .Module "},
+		},
+		"malformed named template": {
+			{Name: "content", Text: `{{ template "section" . }}`},
+			{Name: "section", Text: "{{ .Module "},
+		},
+	}
+	for name, items := range tests {
+		t.Run(name, func(t *testing.T) {
+			tpl := New(print.DefaultConfig(), items...)
+			rendered, err := tpl.Render("content", &terraform.Module{})
+			assert.Empty(t, rendered)
+			assert.ErrorContains(t, err, "unclosed action")
+		})
+	}
+}
+
 func TestBuiltinFunc(t *testing.T) {
 	tests := []struct {
 		name     string
