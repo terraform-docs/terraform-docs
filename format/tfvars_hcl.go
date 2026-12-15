@@ -31,12 +31,15 @@ type tfvarsHCL struct {
 
 	config   *print.Config
 	template *template.Template
+	padding  []int
 }
-
-var padding []int
 
 // NewTfvarsHCL returns new instance of TfvarsHCL.
 func NewTfvarsHCL(config *print.Config) Type {
+	h := &tfvarsHCL{
+		generator: newGenerator(config, false),
+		config:    config,
+	}
 	tt := template.New(config, &template.Item{
 		Name:      "tfvars",
 		Text:      string(tfvarsHCLTpl),
@@ -44,7 +47,7 @@ func NewTfvarsHCL(config *print.Config) Type {
 	})
 	tt.CustomFunc(gotemplate.FuncMap{
 		"align": func(s string, i int) string {
-			return fmt.Sprintf("%-*s", padding[i], s)
+			return fmt.Sprintf("%-*s", h.padding[i], s)
 		},
 		ValueFunc: func(s string) string {
 			if s == "" {
@@ -60,16 +63,14 @@ func NewTfvarsHCL(config *print.Config) Type {
 		},
 	})
 
-	return &tfvarsHCL{
-		generator: newGenerator(config, false),
-		config:    config,
-		template:  tt,
-	}
+	h.template = tt
+
+	return h
 }
 
 // Generate a Terraform module as Terraform tfvars HCL.
 func (h *tfvarsHCL) Generate(module *terraform.Module) error {
-	alignments(module.Inputs, h.config)
+	h.padding = alignments(module.Inputs, h.config)
 
 	rendered, err := h.template.Render("tfvars", module)
 	if err != nil {
@@ -87,8 +88,8 @@ func isMultilineFormat(input *terraform.Input) bool {
 	return (isList || isMap) && input.Default.Length() > 0
 }
 
-func alignments(inputs []*terraform.Input, config *print.Config) {
-	padding = make([]int, len(inputs))
+func alignments(inputs []*terraform.Input, config *print.Config) []int {
+	padding := make([]int, len(inputs))
 	maxlen := 0
 	index := 0
 	for i, input := range inputs {
@@ -108,6 +109,7 @@ func alignments(inputs []*terraform.Input, config *print.Config) {
 	for i := index; i < len(inputs); i++ {
 		padding[i] = maxlen
 	}
+	return padding
 }
 
 func init() {
