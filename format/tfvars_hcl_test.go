@@ -17,6 +17,7 @@ import (
 
 	"github.com/terraform-docs/terraform-docs/internal/testutil"
 	"github.com/terraform-docs/terraform-docs/print"
+	"github.com/terraform-docs/terraform-docs/terraform"
 )
 
 func TestTfvarsHcl(t *testing.T) {
@@ -100,4 +101,24 @@ func TestTfvarsHcl(t *testing.T) {
 			assert.Equal(expected, formatter.Content())
 		})
 	}
+}
+
+func TestTfvarsHclAlignmentsPerFormatter(t *testing.T) {
+	assert := assert.New(t)
+
+	config := testutil.WithSections()
+	module, err := testutil.GetModule(&config)
+	assert.Nil(err)
+	assert.Greater(len(module.Inputs), 1)
+
+	first := NewTfvarsHCL(&config)
+	assert.Nil(first.Generate(module))
+
+	short := &terraform.Module{Inputs: module.Inputs[:1]}
+	second := NewTfvarsHCL(&config)
+	assert.Nil(second.Generate(short))
+
+	rendered, err := first.(*tfvarsHCL).template.Render("tfvars", module)
+	assert.Nil(err)
+	assert.NotEmpty(rendered)
 }
