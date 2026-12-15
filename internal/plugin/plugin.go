@@ -50,7 +50,11 @@ func (l *List) Get(name string) (*pluginsdk.Client, bool) {
 
 // Clean is a helper for ending plugin processes.
 func (l *List) Clean() {
-	for _, client := range l.clients {
+	cleanClients(l.clients)
+}
+
+func cleanClients(clients map[string]*goplugin.Client) {
+	for _, client := range clients {
 		client.Kill()
 	}
 }

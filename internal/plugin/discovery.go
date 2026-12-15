@@ -52,9 +52,15 @@ func Discover() (*List, error) {
 }
 
 // findPlugins finds plugins in a given 'dir' and registers them.
-func findPlugins(dir string) (*List, error) {
+func findPlugins(dir string) (list *List, err error) {
 	clients := map[string]*goplugin.Client{}
 	formatters := map[string]*pluginsdk.Client{}
+
+	defer func() {
+		if err != nil {
+			cleanClients(clients)
+		}
+	}()
 
 	files, err := os.ReadDir(dir)
 	if err != nil {
@@ -80,17 +86,20 @@ func findPlugins(dir string) (*List, error) {
 
 		rpcClient, err := client.Client()
 		if err != nil {
+			client.Kill()
 			return nil, err
 		}
 
 		raw, err := rpcClient.Dispense("formatter")
 		if err != nil {
+			client.Kill()
 			return nil, err
 		}
 
 		formatter := raw.(*pluginsdk.Client)
 
 		if _, ok := clients[name]; ok {
+			client.Kill()
 			return nil, fmt.Errorf("plugin %s is already registered", name)
 		}
 
