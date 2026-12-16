@@ -390,6 +390,15 @@ func TestLoadSections(t *testing.T) {
 			section:  "header",
 		},
 		{
+			name:     "load module header from path through a regular file",
+			path:     "full-example",
+			file:     "main.tf/child.md",
+			expected: "",
+			wantErr:  true,
+			errText:  "stat testdata/full-example/main.tf/child.md: not a directory",
+			section:  "header",
+		},
+		{
 			name:     "no error if header file is missing and is default 'main.tf'",
 			path:     "inputs-lf",
 			file:     "main.tf",

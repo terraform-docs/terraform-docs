@@ -141,11 +141,15 @@ func loadSection(config *print.Config, file string, section string) (string, err
 	if ok, err := isFileFormatSupported(file, section); !ok {
 		return "", err
 	}
-	if info, err := os.Stat(filename); os.IsNotExist(err) || info.IsDir() {
-		if section == "header" && file == "main.tf" {
+	info, err := os.Stat(filename)
+	if err != nil {
+		if section == "header" && file == "main.tf" && os.IsNotExist(err) {
 			return "", nil // absorb the error to not break workflow for default value of header and missing 'main.tf'
 		}
-		return "", err // user explicitly asked for a file which doesn't exist
+		return "", err
+	}
+	if info.IsDir() {
+		return "", nil
 	}
 	format := getFileFormat(file)
 	if format != ".tf" && format != ".tofu" {
