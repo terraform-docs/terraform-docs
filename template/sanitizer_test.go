@@ -188,6 +188,14 @@ func TestSanitizeDocument(t *testing.T) {
 	}
 }
 
+func TestSanitizeDocumentEmptyCodeBlock(t *testing.T) {
+	assert := assert.New(t)
+
+	actual := SanitizeDocument("a `````` b_c", true, false)
+
+	assert.Equal("a ```\n``` b\\_c", actual)
+}
+
 func TestSanitizeMarkdownTable(t *testing.T) {
 	tests := []struct {
 		name     string
@@ -472,6 +480,13 @@ func TestEscapeCharacters(t *testing.T) {
 			escapePipe:  false,
 			escapeChars: true,
 			expected:    "lorem \\_ ipsum _dolor\\_consectetur_ incid\\_idunt `adipi _ scing _elit_sit_`",
+		},
+		{
+			name:        "escape underscore after empty inline code span",
+			input:       "a `` b_c `d_e`",
+			escapePipe:  false,
+			escapeChars: true,
+			expected:    "a `` b\\_c `d_e`",
 		},
 		{
 			name:        "escape underscore",
