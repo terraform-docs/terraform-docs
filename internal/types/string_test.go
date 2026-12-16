@@ -218,6 +218,11 @@ func TestStringMarshalYAML(t *testing.T) {
 			value:    "",
 			expected: nil,
 		},
+		{
+			name:     "string marshal YAML with quoted empty string",
+			value:    `""`,
+			expected: `""`,
+		},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {

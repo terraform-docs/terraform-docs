@@ -178,7 +178,7 @@ func (s String) MarshalXML(e *xml.Encoder, start xml.StartElement) error {
 
 // MarshalYAML custom marshal function which sets the value to literal `null` when empty
 func (s String) MarshalYAML() (interface{}, error) {
-	if len(string(s)) == 0 || string(s) == `""` {
+	if len(string(s)) == 0 {
 		return nil, nil
 	}
 	return string(s), nil
