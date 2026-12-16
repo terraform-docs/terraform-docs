@@ -308,7 +308,7 @@ func processSegments(s string, prefix string, normalFn segmentCallbackFn, codeFn
 	segments := strings.Split(s, prefix)
 	buffer := bytes.NewBufferString("")
 	for i, segment := range segments {
-		if len(segment) == 0 {
+		if len(segment) == 0 && (i == 0 || i == len(segments)-1) {
 			continue
 		}
 
