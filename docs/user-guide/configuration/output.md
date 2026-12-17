@@ -51,7 +51,7 @@ The default template value is:
 <!-- END_TF_DOCS -->
 ```
 
-This template consists of at least three lines (all of which are mandatory):
+In `inject` mode, the template requires at least three lines:
 
 - begin comment
 - `{{ .Content }}` slug
@@ -65,6 +65,43 @@ You may also add as many lines as you'd like before or after `{{ .Content }}` li
 {{< alert type="info" >}}
 If you want to customize template for mode `replace`, `{{ .Content }}` is mandatory.
 {{< /alert >}}
+
+## Put front matter before generated Markdown
+
+If your site generator expects YAML front matter on the first line, use
+`replace` mode with a template that starts with `---`. For example, save
+this configuration in `.terraform-docs.yml` and run `terraform-docs .`:
+
+```yaml
+formatter: markdown table
+output:
+  file: module.md
+  mode: replace
+  template: |-
+    ---
+    tags:
+      - terraform
+    ---
+    {{ .Content }}
+```
+
+This rewrites the entire file on each run. To keep hand-written front
+matter, use `inject` mode instead and place the front matter above the
+begin comment in the existing Markdown file.
+
+For example, start `module.md` with the following content and run
+`terraform-docs markdown table --output-file module.md .` without the
+replacement template. Subsequent runs update only the marked section.
+
+```markdown
+---
+tags:
+  - terraform
+---
+
+<!-- BEGIN_TF_DOCS -->
+<!-- END_TF_DOCS -->
+```
 
 ## Template Comment
 
