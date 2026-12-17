@@ -20,6 +20,8 @@ import (
 	"strings"
 	"text/template"
 
+	"github.com/pmezard/go-difflib/difflib"
+
 	"github.com/terraform-docs/terraform-docs/print"
 )
 
@@ -50,6 +52,7 @@ type fileWriter struct {
 	mode string
 
 	check bool
+	diff  bool
 
 	template string
 	begin    string
@@ -170,6 +173,9 @@ func (fw *fileWriter) write(filename string, p []byte) (int, error) {
 
 		// check for changes and print changed file
 		if !bytes.Equal(f, p) {
+			if fw.diff {
+				return 0, outputDiffError(filename, f, p)
+			}
 			return 0, fmt.Errorf("%s is out of date", filename)
 		}
 
@@ -184,4 +190,18 @@ func (fw *fileWriter) write(filename string, p []byte) (int, error) {
 	fmt.Printf("%s updated successfully\n", filename)
 	// #nosec G703 -- path comes from trusted config file
 	return len(p), os.WriteFile(filename, p, 0644)
+}
+
+func outputDiffError(filename string, current, generated []byte) error {
+	delta, err := difflib.GetUnifiedDiffString(difflib.UnifiedDiff{
+		A:        difflib.SplitLines(string(current)),
+		B:        difflib.SplitLines(string(generated)),
+		FromFile: filename,
+		ToFile:   filename + " (generated)",
+		Context:  3,
+	})
+	if err != nil {
+		return err
+	}
+	return fmt.Errorf("%s is out of date\n%s", filename, strings.TrimSuffix(delta, "\n"))
 }

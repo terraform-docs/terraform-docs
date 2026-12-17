@@ -66,6 +66,13 @@ You may also add as many lines as you'd like before or after `{{ .Content }}` li
 If you want to customize template for mode `replace`, `{{ .Content }}` is mandatory.
 {{< /alert >}}
 
+## Check for changes in CI
+
+Run `terraform-docs markdown table --output-file README.md --output-diff .`
+to check the file without writing it. If the generated content differs, the
+command exits with an error and shows a unified diff. Use `--output-check`
+instead when the generated values should stay out of CI logs.
+
 ## Template Comment
 
 Markdown doesn't officially support inline commenting, there are multiple ways

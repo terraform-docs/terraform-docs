@@ -446,7 +446,8 @@ func writeContent(config *print.Config, content string) error {
 
 			mode: config.Output.Mode,
 
-			check: config.Output.Check,
+			check: config.Output.Check || config.Output.Diff,
+			diff:  config.Output.Diff,
 
 			template: config.Output.Template,
 			begin:    config.Output.BeginComment,
