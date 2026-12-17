@@ -13,6 +13,7 @@ package cli
 import (
 	"bytes"
 	"io"
+	"os"
 	"path/filepath"
 	"testing"
 
@@ -292,4 +293,27 @@ func TestFileWriter(t *testing.T) {
 			}
 		})
 	}
+}
+
+func TestOutputDiff(t *testing.T) {
+	file := filepath.Join(t.TempDir(), "README.md")
+	original := []byte("old\n")
+	if err := os.WriteFile(file, original, 0600); err != nil {
+		t.Fatal(err)
+	}
+	cfg := print.DefaultConfig()
+	cfg.Output.File = file
+	cfg.Output.Mode = print.OutputModeReplace
+	cfg.Output.Template = ""
+	cfg.Output.Diff = true
+	err := writeContent(cfg, "new\n")
+	assert.ErrorContains(t, err, "-old\n+new")
+	assert.NoError(t, writeContent(cfg, "old\n"))
+	assert.ErrorContains(t, writeContent(cfg, "old"), "is out of date")
+	cfg.Output.Diff = false
+	cfg.Output.Check = true
+	assert.EqualError(t, writeContent(cfg, "new\n"), file+" is out of date")
+	got, err := os.ReadFile(file)
+	assert.NoError(t, err)
+	assert.Equal(t, original, got)
 }

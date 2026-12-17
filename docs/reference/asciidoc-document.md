@@ -35,6 +35,7 @@ terraform-docs asciidoc document [PATH] [flags]
       --indent int                            indentation level of AsciiDoc sections [1, 2, 3, 4, 5] (default 2)
       --lockfile[=true|false]                 read .terraform.lock.hcl if exist (default true)
       --output-check[=true|false]             check if content of output file is up to date (default false)
+      --output-diff[=true|false]              check the output file and show a unified diff if out of date
       --output-file string                    file path to insert output into (default "")
       --output-mode string                    output to file method [inject, replace] (default "inject")
       --output-template string                output template (default "<!-- BEGIN_TF_DOCS -->\n{{ .Content }}\n<!-- END_TF_DOCS -->")

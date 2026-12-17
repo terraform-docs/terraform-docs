@@ -216,6 +216,7 @@ type output struct {
 	Mode     string `mapstructure:"mode"`
 	Template string `mapstructure:"template"`
 	Check    bool
+	Diff     bool
 
 	BeginComment string
 	EndComment   string
