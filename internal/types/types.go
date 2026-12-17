@@ -14,8 +14,10 @@ import (
 	"bytes"
 	"encoding/json"
 	"encoding/xml"
+	"fmt"
 	"reflect"
 	"sort"
+	"strings"
 )
 
 // Value is a default value of an input or output.
@@ -285,11 +287,6 @@ func (l List) Raw() interface{} {
 	return l.Underlying()
 }
 
-type xmllistentry struct {
-	XMLName xml.Name    `xml:"item"`
-	Value   interface{} `xml:",chardata"`
-}
-
 // MarshalXML custom marshal function which wraps list items in '<default></default>'
 // tag and each items of the list will be wrapped in a '<item></item>' tag
 func (l List) MarshalXML(e *xml.Encoder, start xml.StartElement) error {
@@ -300,8 +297,11 @@ func (l List) MarshalXML(e *xml.Encoder, start xml.StartElement) error {
 	if err != nil {
 		return err
 	}
-	for _, i := range l {
-		e.Encode(xmllistentry{XMLName: xml.Name{Local: "item"}, Value: i}) //nolint:errcheck,gosec
+	item := xml.StartElement{Name: xml.Name{Local: "item"}}
+	for _, value := range l {
+		if err := e.EncodeElement(xmlValue(value), item); err != nil {
+			return err
+		}
 	}
 	return e.EncodeToken(start.End())
 }
@@ -333,9 +333,18 @@ func (m Map) Length() int {
 	return len(m)
 }
 
-type xmlmapentry struct {
-	XMLName xml.Name    `xml:","`
-	Value   interface{} `xml:",chardata"`
+// xmlValue preserves nested collections and null entries in Terraform values.
+func xmlValue(value interface{}) interface{} {
+	switch v := value.(type) {
+	case map[string]interface{}:
+		return Map(v)
+	case []interface{}:
+		return List(v)
+	case nil:
+		// EncodeElement skips nil values, which would drop the item or map key.
+		return ""
+	}
+	return value
 }
 
 type sortmapkeys []string
@@ -382,18 +391,16 @@ func (m Map) MarshalXML(e *xml.Encoder, start xml.StartElement) error {
 	}
 	sort.Sort(sortmapkeys(keys))
 	for _, k := range keys {
-		// We don't really care about all the other kinds.
-		//
-		//nolint:exhaustive
-		switch reflect.TypeOf(m[k]).Kind() {
-		case reflect.Map:
-			is := xml.StartElement{Name: xml.Name{Local: k}}
-			Map(m[k].(map[string]interface{})).MarshalXML(e, is) //nolint:errcheck,gosec
-		case reflect.Slice:
-			is := xml.StartElement{Name: xml.Name{Local: k}}
-			List(m[k].([]interface{})).MarshalXML(e, is) //nolint:errcheck,gosec
-		default:
-			e.Encode(xmlmapentry{XMLName: xml.Name{Local: k}, Value: m[k]}) //nolint:errcheck,gosec
+		// EncodeElement writes names verbatim. Require a single unqualified
+		// element name accepted by the same decoder that reads the result.
+		token, err := xml.NewDecoder(strings.NewReader("<" + k + "/>")).Token()
+		elem, ok := token.(xml.StartElement)
+		if err != nil || !ok || elem.Name.Local != k {
+			return fmt.Errorf("invalid XML element name for map key %q", k)
+		}
+
+		if err := e.EncodeElement(xmlValue(m[k]), elem); err != nil {
+			return err
 		}
 	}
 	return e.EncodeToken(start.End())

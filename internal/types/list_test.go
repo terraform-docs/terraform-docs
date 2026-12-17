@@ -188,3 +188,10 @@ func TestListMarshalXML(t *testing.T) {
 		})
 	}
 }
+
+func TestListMarshalXMLNestedCollections(t *testing.T) {
+	value := List{map[string]interface{}{"port": 80, "name": "a&b"}, []interface{}{1, []interface{}{2}}, nil, []interface{}{}}
+	got, err := xml.Marshal(value)
+	assert.NoError(t, err)
+	assert.Equal(t, "<List><item><name>a&amp;b</name><port>80</port></item><item><item>1</item><item><item>2</item></item></item><item></item><item></item></List>", string(got))
+}
