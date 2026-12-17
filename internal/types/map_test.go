@@ -14,6 +14,7 @@ import (
 	"bytes"
 	"encoding/xml"
 	"reflect"
+	"strconv"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -217,4 +218,17 @@ func TestMapMarshalXML(t *testing.T) {
 			assert.Equal(tt.expected, b.String())
 		})
 	}
+}
+
+func TestMapMarshalXMLNames(t *testing.T) {
+	for _, key := range []string{"", "foo bar", "1abc", "a/b", "ns:name", "a>", "a b=\"c\""} {
+		t.Run(key, func(t *testing.T) {
+			_, err := xml.Marshal(Map{"inner": map[string]interface{}{key: "value"}})
+			assert.ErrorContains(t, err, "invalid XML element name")
+			assert.ErrorContains(t, err, strconv.Quote(key))
+		})
+	}
+	got, err := xml.Marshal(Map{"déjà-vu_2.0": "ok"})
+	assert.NoError(t, err)
+	assert.Equal(t, "<Map><déjà-vu_2.0>ok</déjà-vu_2.0></Map>", string(got))
 }

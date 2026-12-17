@@ -98,11 +98,19 @@ func (o *Output) MarshalXML(e *xml.Encoder, start xml.StartElement) error {
 	if err != nil {
 		return err
 	}
-	fn(o.Name, "name")               //nolint:errcheck,gosec
-	fn(o.Description, "description") //nolint:errcheck,gosec
+	if err := fn(o.Name, "name"); err != nil {
+		return err
+	}
+	if err := fn(o.Description, "description"); err != nil {
+		return err
+	}
 	if o.ShowValue {
-		fn(o.Value, "value")         //nolint:errcheck,gosec
-		fn(o.Sensitive, "sensitive") //nolint:errcheck,gosec
+		if err := fn(o.Value, "value"); err != nil {
+			return err
+		}
+		if err := fn(o.Sensitive, "sensitive"); err != nil {
+			return err
+		}
 	}
 	return e.EncodeToken(start.End())
 }

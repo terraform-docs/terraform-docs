@@ -525,3 +525,9 @@ func sampleOutputsForSort() []*Output {
 		},
 	}
 }
+
+func TestOutputMarshalXMLInvalidNestedKey(t *testing.T) {
+	output := &Output{ShowValue: true, Value: types.List{map[string]interface{}{"bad key": 1}}}
+	_, err := xml.Marshal(output)
+	assert.ErrorContains(t, err, `invalid XML element name for map key "bad key"`)
+}
