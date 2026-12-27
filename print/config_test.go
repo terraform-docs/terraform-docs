@@ -613,6 +613,21 @@ func TestConfigValidate(t *testing.T) {
 	}
 }
 
+func TestReadConfigUsesDefaults(t *testing.T) {
+	dir := t.TempDir()
+
+	err := os.WriteFile(filepath.Join(dir, ".terraform-docs.yml"), []byte("formatter: markdown table\n"), 0644)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	cfg, err := ReadConfig(dir, ".terraform-docs.yml")
+	assert.NoError(t, err)
+	assert.Equal(t, SortName, cfg.Sort.By)
+	assert.Equal(t, 2, cfg.Settings.Indent)
+	assert.Equal(t, OutputModeInject, cfg.Output.Mode)
+}
+
 func TestReadConfig(t *testing.T) {
 	dir := t.TempDir()
 
