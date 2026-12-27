@@ -482,7 +482,7 @@ func (c *Config) Validate() error {
 // instance of Config. It returns error if config file not found or there is a
 // problem with unmarshalling.
 func ReadConfig(rootDir string, filename string) (*Config, error) {
-	cfg := NewConfig()
+	cfg := DefaultConfig()
 
 	v := viper.New()
 	v.SetConfigFile(filepath.Join(rootDir, filename))
@@ -506,11 +506,11 @@ func ReadConfig(rootDir string, filename string) (*Config, error) {
 	cfg.ModuleRoot = rootDir
 
 	// process and validate configuration
+	cfg.Parse()
+
 	if err := cfg.Validate(); err != nil {
 		return nil, err
 	}
-
-	cfg.Parse()
 
 	return cfg, nil
 }
